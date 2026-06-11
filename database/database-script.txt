@@ -1,0 +1,126 @@
+CREATE DATABASE EmployeeManagementSystem;
+GO
+
+USE EmployeeManagementSystem;
+GO
+
+CREATE TABLE Roles
+(
+    RoleId INT IDENTITY(1,1) PRIMARY KEY,
+    RoleName NVARCHAR(50) NOT NULL UNIQUE,
+    IsActive BIT NOT NULL DEFAULT 1,
+    CreatedDate DATETIME NOT NULL DEFAULT GETDATE()
+);
+GO
+
+CREATE TABLE Departments
+(
+    DepartmentId INT IDENTITY(1,1) PRIMARY KEY,
+    DepartmentName NVARCHAR(100) NOT NULL UNIQUE,
+    Description NVARCHAR(250) NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    CreatedDate DATETIME NOT NULL DEFAULT GETDATE()
+);
+GO
+
+CREATE TABLE Designations
+(
+    DesignationId INT IDENTITY(1,1) PRIMARY KEY,
+    DepartmentId INT NOT NULL,
+    DesignationName NVARCHAR(100) NOT NULL,
+    Description NVARCHAR(250) NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    CreatedDate DATETIME NOT NULL DEFAULT GETDATE(),
+
+    CONSTRAINT FK_Designations_Departments
+        FOREIGN KEY (DepartmentId)
+        REFERENCES Departments(DepartmentId),
+
+    CONSTRAINT UQ_Department_Designation
+        UNIQUE (DepartmentId, DesignationName)
+);
+GO
+
+CREATE TABLE Employees
+(
+    EmployeeId INT IDENTITY(1,1) PRIMARY KEY,
+
+    FirstName NVARCHAR(100) NOT NULL,
+    LastName NVARCHAR(100) NOT NULL,
+    Email NVARCHAR(150) NOT NULL UNIQUE,
+    PhoneNumber NVARCHAR(20) NULL,
+
+    PasswordHash NVARCHAR(500) NOT NULL,
+
+    RoleId INT NOT NULL,
+    DepartmentId INT NOT NULL,
+    DesignationId INT NOT NULL,
+
+    DateOfBirth DATE NULL,
+    Gender NVARCHAR(20) NULL,
+    Address NVARCHAR(500) NULL,
+
+    JoiningDate DATE NOT NULL,
+    Salary DECIMAL(18,2) NULL,
+
+    IsActive BIT NOT NULL DEFAULT 1,
+    IsDeleted BIT NOT NULL DEFAULT 0,
+
+    CreatedDate DATETIME NOT NULL DEFAULT GETDATE(),
+    UpdatedDate DATETIME NULL,
+
+    CONSTRAINT FK_Employees_Roles
+        FOREIGN KEY (RoleId)
+        REFERENCES Roles(RoleId),
+
+    CONSTRAINT FK_Employees_Departments
+        FOREIGN KEY (DepartmentId)
+        REFERENCES Departments(DepartmentId),
+
+    CONSTRAINT FK_Employees_Designations
+        FOREIGN KEY (DesignationId)
+        REFERENCES Designations(DesignationId)
+);
+GO
+
+INSERT INTO Roles (RoleName)
+VALUES
+('Employee'),
+('HR');
+GO
+
+INSERT INTO Departments (DepartmentName, Description)
+VALUES
+('Human Resources', 'Handles employee management and HR operations'),
+('Information Technology', 'Handles software, hardware, and technical operations'),
+('Finance', 'Handles payroll and financial operations');
+GO
+
+INSERT INTO Designations (DepartmentId, DesignationName, Description)
+VALUES
+(1, 'HR Manager', 'Manages HR department'),
+(1, 'HR Executive', 'Handles HR activities'),
+(2, 'Software Engineer', 'Develops software applications'),
+(2, 'System Administrator', 'Manages IT systems'),
+(3, 'Accountant', 'Handles accounting tasks');
+GO
+
+INSERT INTO Employees
+(
+    FirstName,
+    LastName,
+    Email,
+    PhoneNumber,
+    PasswordHash,
+    RoleId,
+    DepartmentId,
+    DesignationId,
+    JoiningDate,
+    Salary,
+    IsActive,
+    IsDeleted
+)
+VALUES
+('HR', 'Admin', 'hr@ems.com', '03000000000', '123456', 2, 1, 1, CAST(GETDATE() AS DATE), 100000, 1, 0),
+('Test', 'Employee', 'employee@ems.com', '03111111111', '123456', 1, 2, 3, CAST(GETDATE() AS DATE), 50000, 1, 0);
+GO

@@ -1,0 +1,273 @@
+<nav class="enterprise-nav">
+  <div class="container-fluid d-flex align-items-center justify-content-between px-0">
+    <div class="d-flex align-items-center gap-3">
+      <span class="brand-mark">EM</span>
+      <div>
+        <div class="eyebrow">HR Command Center</div>
+        <span class="navbar-brand mb-0">Employee Management</span>
+      </div>
+    </div>
+    <button class="btn btn-light btn-sm" type="button" (click)="authService.logout()">Logout</button>
+  </div>
+</nav>
+
+<div class="app-shell">
+<div class="content-wrap">
+  <div class="page-header">
+    <div>
+      <h1>HR Dashboard</h1>
+      <p>Manage employees, departments, and designations from one polished administration workspace.</p>
+    </div>
+    <span class="badge-soft">Administrator</span>
+  </div>
+
+  <div class="metric-grid mb-4">
+    <div class="metric-card">
+      <span class="metric-value">{{ employees.length }}</span>
+      <span class="metric-label">Employees</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-value">{{ departments.length }}</span>
+      <span class="metric-label">Departments</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-value">{{ designations.length }}</span>
+      <span class="metric-label">Designations</span>
+    </div>
+  </div>
+
+  @if (message) {
+    <div class="alert alert-success py-2">{{ message }}</div>
+  }
+
+  <ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab === 'employees'" type="button" (click)="activeTab = 'employees'">Employees</button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab === 'departments'" type="button" (click)="activeTab = 'departments'">Departments</button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab === 'designations'" type="button" (click)="activeTab = 'designations'">Designations</button>
+    </li>
+  </ul>
+
+  @if (activeTab === 'employees') {
+    <div class="card mb-3">
+      <div class="card-body">
+        <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
+          <div>
+            <div class="eyebrow">People Operations</div>
+            <h5 class="section-title mb-0">{{ employeeForm.employeeId ? 'Update Employee' : 'Create Employee' }}</h5>
+          </div>
+        </div>
+        <form class="row g-3" (ngSubmit)="saveEmployee()">
+          <div class="col-md-3">
+            <label class="form-label">First Name</label>
+            <input class="form-control" name="firstName" [(ngModel)]="employeeForm.firstName" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Last Name</label>
+            <input class="form-control" name="lastName" [(ngModel)]="employeeForm.lastName" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Email</label>
+            <input class="form-control" name="email" [(ngModel)]="employeeForm.email" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Password</label>
+            <input class="form-control" name="passwordHash" [(ngModel)]="employeeForm.passwordHash" [placeholder]="employeeForm.employeeId ? 'Leave blank to keep old password' : ''">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Role</label>
+            <select class="form-select" name="roleId" [(ngModel)]="employeeForm.roleId">
+              <option [ngValue]="1">Employee</option>
+              <option [ngValue]="2">HR</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Department</label>
+            <select class="form-select" name="departmentId" [(ngModel)]="employeeForm.departmentId">
+              <option [ngValue]="0">Select</option>
+              @for (department of departments; track department.departmentId) {
+                <option [ngValue]="department.departmentId">{{ department.departmentName }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Designation</label>
+            <select class="form-select" name="designationId" [(ngModel)]="employeeForm.designationId">
+              <option [ngValue]="0">Select</option>
+              @for (designation of filteredDesignations(); track designation.designationId) {
+                <option [ngValue]="designation.designationId">{{ designation.designationName }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Phone</label>
+            <input class="form-control" name="phoneNumber" [(ngModel)]="employeeForm.phoneNumber">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Date Of Birth</label>
+            <input class="form-control" type="date" name="dateOfBirth" [(ngModel)]="employeeForm.dateOfBirth">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Gender</label>
+            <select class="form-select" name="gender" [(ngModel)]="employeeForm.gender">
+              <option value="">Select</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Joining Date</label>
+            <input class="form-control" type="date" name="joiningDate" [(ngModel)]="employeeForm.joiningDate">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Salary</label>
+            <input class="form-control" type="number" name="salary" [(ngModel)]="employeeForm.salary">
+          </div>
+          <div class="col-12">
+            <label class="form-label">Address</label>
+            <textarea class="form-control" name="address" [(ngModel)]="employeeForm.address"></textarea>
+          </div>
+          <div class="col-12">
+            <button class="btn btn-primary me-2" type="submit">Save Employee</button>
+            <button class="btn btn-secondary" type="button" (click)="employeeForm = emptyEmployee()">Clear</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-striped table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Department</th>
+              <th>Designation</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (employee of employees; track employee.employeeId) {
+              <tr>
+                <td>{{ employee.firstName }} {{ employee.lastName }}</td>
+                <td>{{ employee.email }}</td>
+                <td><span class="badge-soft">{{ employee.roleName }}</span></td>
+                <td>{{ employee.departmentName }}</td>
+                <td>{{ employee.designationName }}</td>
+                <td class="text-end">
+                  <button class="btn btn-sm btn-outline-primary me-2" type="button" (click)="editEmployee(employee)">Edit</button>
+                  <button class="btn btn-sm btn-outline-danger" type="button" (click)="deleteEmployee(employee.employeeId)">Delete</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  @if (activeTab === 'departments') {
+    <div class="card mb-3">
+      <div class="card-body">
+        <div class="eyebrow">Master Data</div>
+        <h5 class="section-title">{{ departmentForm.departmentId ? 'Update Department' : 'Create Department' }}</h5>
+        <form class="row g-3" (ngSubmit)="saveDepartment()">
+          <div class="col-md-4">
+            <input class="form-control" name="departmentName" placeholder="Department Name" [(ngModel)]="departmentForm.departmentName" required>
+          </div>
+          <div class="col-md-6">
+            <input class="form-control" name="description" placeholder="Description" [(ngModel)]="departmentForm.description">
+          </div>
+          <div class="col-md-2">
+            <button class="btn btn-primary w-100" type="submit">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <table class="table table-striped table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Description</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (department of departments; track department.departmentId) {
+            <tr>
+              <td>{{ department.departmentName }}</td>
+              <td>{{ department.description }}</td>
+              <td class="text-end">
+                <button class="btn btn-sm btn-outline-primary me-2" type="button" (click)="editDepartment(department)">Edit</button>
+                <button class="btn btn-sm btn-outline-danger" type="button" (click)="deleteDepartment(department.departmentId)">Delete</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (activeTab === 'designations') {
+    <div class="card mb-3">
+      <div class="card-body">
+        <div class="eyebrow">Organization Structure</div>
+        <h5 class="section-title">{{ designationForm.designationId ? 'Update Designation' : 'Create Designation' }}</h5>
+        <form class="row g-3" (ngSubmit)="saveDesignation()">
+          <div class="col-md-3">
+            <select class="form-select" name="departmentId" [(ngModel)]="designationForm.departmentId">
+              <option [ngValue]="0">Select Department</option>
+              @for (department of departments; track department.departmentId) {
+                <option [ngValue]="department.departmentId">{{ department.departmentName }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-md-3">
+            <input class="form-control" name="designationName" placeholder="Designation Name" [(ngModel)]="designationForm.designationName" required>
+          </div>
+          <div class="col-md-4">
+            <input class="form-control" name="description" placeholder="Description" [(ngModel)]="designationForm.description">
+          </div>
+          <div class="col-md-2">
+            <button class="btn btn-primary w-100" type="submit">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <table class="table table-striped table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Designation</th>
+            <th>Department</th>
+            <th>Description</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (designation of designations; track designation.designationId) {
+            <tr>
+              <td>{{ designation.designationName }}</td>
+              <td>{{ designation.departmentName }}</td>
+              <td>{{ designation.description }}</td>
+              <td class="text-end">
+                <button class="btn btn-sm btn-outline-primary me-2" type="button" (click)="editDesignation(designation)">Edit</button>
+                <button class="btn btn-sm btn-outline-danger" type="button" (click)="deleteDesignation(designation.designationId)">Delete</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+</div>

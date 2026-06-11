@@ -1,0 +1,77 @@
+<nav class="enterprise-nav">
+  <div class="container-fluid d-flex align-items-center justify-content-between px-0">
+    <div class="d-flex align-items-center gap-3">
+      <span class="brand-mark">EM</span>
+      <div>
+        <div class="eyebrow">Employee Portal</div>
+        <span class="navbar-brand mb-0">My Workspace</span>
+      </div>
+    </div>
+    <button class="btn btn-light btn-sm" type="button" (click)="authService.logout()">Logout</button>
+  </div>
+</nav>
+
+<div class="app-shell">
+<div class="content-wrap">
+  @if (employee) {
+    <div class="page-header">
+      <div>
+        <h1>Hello, {{ employee.firstName }}</h1>
+        <p>Review your employment information and update the contact details your HR team allows you to maintain.</p>
+      </div>
+      <span class="badge-soft">{{ employee.roleName }}</span>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        @if (message) {
+          <div class="alert alert-success py-2">{{ message }}</div>
+        }
+
+        <div class="profile-summary">
+          <div class="avatar-block">
+            <div class="avatar-circle mb-3">{{ employee.firstName.charAt(0) }}{{ employee.lastName.charAt(0) }}</div>
+            <h4 class="section-title mb-1">{{ employee.firstName }} {{ employee.lastName }}</h4>
+            <p class="text-muted mb-0">{{ employee.designationName }}</p>
+          </div>
+
+          <div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Email</label>
+                <input class="form-control" [value]="employee.email" disabled>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Role</label>
+                <input class="form-control" [value]="employee.roleName" disabled>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Department</label>
+                <input class="form-control" [value]="employee.departmentName" disabled>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Designation</label>
+                <input class="form-control" [value]="employee.designationName" disabled>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Phone Number</label>
+                <input class="form-control" [(ngModel)]="employee.phoneNumber" name="phoneNumber">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Joining Date</label>
+                <input class="form-control" [value]="employee.joiningDate" disabled>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Address</label>
+                <textarea class="form-control" rows="3" [(ngModel)]="employee.address" name="address"></textarea>
+              </div>
+            </div>
+
+            <button class="btn btn-primary mt-3" type="button" (click)="save()">Update My Details</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+</div>
